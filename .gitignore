@@ -1,0 +1,13 @@
+node_modules
+dist
+.vercel
+.env*
+release
+
+# raw hand sources (Rocketbox FBX/TGA ≈ 38 MB, WebXR hand): only for the dev tools, never shipped
+assets-src/rocketbox/*.fbx
+assets-src/rocketbox/*.tga
+
+# screen recordings of each round: large, kept locally (not in the repository)
+docs/**/*.mp4
+.DS_Store

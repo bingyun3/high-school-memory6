@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>High School Memory 课桌样品</title>
+    <style>
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #1b1d1f; font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; }
+      #app { position: fixed; inset: 0; }
+      .bar { position: fixed; left: 12px; top: 12px; display: flex; flex-wrap: wrap; gap: 6px; max-width: calc(100vw - 24px); }
+      .bar button { font: inherit; font-size: 13px; padding: 6px 10px; border-radius: 6px; border: 1px solid rgba(255,255,255,.25);
+        background: rgba(20,20,20,.6); color: #fff; cursor: pointer; }
+      .bar button:hover { background: rgba(60,60,60,.8); }
+      .note { position: fixed; left: 12px; bottom: 10px; color: rgba(255,255,255,.75); font-size: 12px; pointer-events: none; }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <div class="bar" id="bar"></div>
+    <div class="note">课桌 / 方凳样品 · 鼠标拖动旋转，滚轮缩放 · 尺寸为估算值</div>
+    <script type="module" src="/src/sample/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,365 @@
+* { box-sizing: border-box; }
+html, body, #root { margin: 0; height: 100%; overflow: hidden; background: #111; }
+body { font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; color: #fff; }
+.app, .viewport { position: fixed; inset: 0; }
+.crosshair {
+  position: fixed; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px;
+  border-radius: 50%; background: rgba(255,255,255,.85); box-shadow: 0 0 0 1px rgba(0,0,0,.45);
+  pointer-events: none;
+}
+.hud {
+  position: fixed; left: 12px; top: 10px; font: 12px/1 ui-monospace, Menlo, monospace;
+  color: rgba(255,255,255,.8); text-shadow: 0 1px 2px #000; pointer-events: none;
+}
+.overlay {
+  position: fixed; inset: 0; display: grid; place-items: center; cursor: pointer;
+  background: radial-gradient(ellipse at center, rgba(0,0,0,.25), rgba(0,0,0,.7));
+  backdrop-filter: blur(3px);
+}
+.panel { text-align: center; padding: 32px 40px; max-width: 92vw; }
+.panel h1 { margin: 0; font-size: clamp(40px, 7vw, 76px); letter-spacing: .04em; font-weight: 800;
+  text-shadow: 0 4px 24px rgba(0,0,0,.6); }
+.sub { margin: 8px 0 28px; opacity: .85; font-size: 18px; }
+.start {
+  font: inherit; font-size: 20px; font-weight: 700; padding: 14px 40px; border-radius: 999px; border: 0;
+  background: #f2c14e; color: #2a1d00; cursor: pointer; box-shadow: 0 8px 30px rgba(242,193,78,.35);
+}
+.start:hover { filter: brightness(1.08); }
+.loading { opacity: .8; }
+.error { color: #ff9b9b; }
+.keys { list-style: none; padding: 0; margin: 28px 0 0; display: flex; gap: 22px; justify-content: center;
+  flex-wrap: wrap; opacity: .9; font-size: 15px; }
+kbd { display: inline-block; min-width: 26px; padding: 3px 7px; margin-right: 4px; border-radius: 5px;
+  background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.3); font: 13px ui-monospace, Menlo, monospace; }
+.hint {
+  position: fixed; left: 50%; top: 16px; transform: translateX(-50%); padding: 10px 18px; border-radius: 10px;
+  background: rgba(20,20,20,.72); border: 1px solid rgba(242,193,78,.7); font-size: 16px; font-weight: 600;
+  pointer-events: none; max-width: calc(100vw - 32px); text-align: center;
+}
+.switch-panel {
+  position: fixed; left: 50%; bottom: 64px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px;
+  padding: 10px 14px; border-radius: 12px; background: rgba(18,20,22,.72); border: 1px solid rgba(255,255,255,.18);
+  backdrop-filter: blur(4px); max-width: calc(100vw - 32px); flex-wrap: wrap; justify-content: center;
+}
+.switch-title { font-size: 14px; opacity: .8; margin-right: 2px; }
+/* 第二十八轮：wall switches — title above, one aligned row per switch (key · name · state · toggle) */
+.switch-panel.switch-card { flex-direction: column; align-items: stretch; gap: 4px; padding: 10px 12px 8px; min-width: 220px; }
+.switch-card .switch-title { margin: 0 0 2px; font-size: 13px; }
+.switch-card .switch-row {
+  display: grid; grid-template-columns: auto 1fr 1.6em auto; align-items: center; column-gap: 10px; min-height: 36px;
+  padding: 0 4px 0 2px; border-radius: 8px;
+}
+.switch-card .switch-row + .switch-row { border-top: 1px solid rgba(255,255,255,.08); }
+.switch-card .switch-row .state { text-align: right; font-weight: 500; opacity: .75; }
+.switch-card .switch-row .state.on { color: #f2c14e; opacity: 1; }
+.switch-btn {
+  font: inherit; font-size: 15px; font-weight: 600; color: #e9e9e9; cursor: pointer; padding: 7px 14px; border-radius: 8px;
+  border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.08);
+}
+.switch-btn.on { background: #f2c14e; color: #2a1d00; border-color: #f2c14e; }
+.switch-btn .key {
+  display: inline-block; min-width: 20px; padding: 1px 5px; margin-right: 6px; border-radius: 4px; text-align: center;
+  font: 12px ui-monospace, Menlo, monospace; background: rgba(0,0,0,.25);
+}
+
+/* From Uiverse.io by Type-Delta - https://uiverse.io/Type-Delta/smart-fox-47
+   MIT License, Copyright (c) Type-Delta
+   Scoped (hs-toggle…) for the wall-switch panel; look and animations unchanged. */
+.hs-toggle {
+  /* 第二十八轮：explicit square box. The original relied on `width/height: inherit` from an inline <label>,
+     which Safari resolves differently (the icon dropped below its row). */
+  --hs-toggle-size: 32px;
+  display: inline-block;
+  flex: none;
+  width: var(--hs-toggle-size);
+  height: var(--hs-toggle-size);
+  color: #bbb;
+  vertical-align: middle;
+}
+.hs-toggle-btn {
+  position: relative;
+  cursor: pointer;
+}
+.hs-toggle-btn .hs-toggle-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.hs-toggle-btn svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.hs-toggle-btn:hover { color: #e9e9e9; }
+.hs-toggle-btn:has(.hs-toggle-input:focus-visible) { outline: 2px solid #f2c14e; outline-offset: 2px; border-radius: 6px; }
+.hs-toggle-btn svg .line {
+  transform: scaleX(0);
+}
+.hs-toggle-btn .hs-toggle-input:not(:checked) + svg .ballTrace {
+  animation: hs-toggle-traceOffA 0.3s ease 0s 1 forwards,
+    hs-toggle-traceOffB 0.1s steps(2, end) calc(0.32s + var(--_appearOffset)) 1 forwards;
+}
+.hs-toggle-btn .hs-toggle-input:not(:checked) + svg .ball {
+  animation: hs-toggle-ballOnA 0.3s ease 0s 1 forwards,
+    hs-toggle-ballOnB 0.4s cubic-bezier(0.165, 0.84, 0.45, 1.11) 0.3s 1 forwards;
+}
+.hs-toggle-btn .hs-toggle-input:checked + svg circle {
+  animation: hs-toggle-ballOff 0.9s linear 0s 1 forwards;
+}
+.hs-toggle-btn .hs-toggle-input:checked + svg .line {
+  animation: hs-toggle-lineOff 0.32s cubic-bezier(0.075, 0.82, 0.165, 1) 0.47s 1 forwards;
+}
+@keyframes hs-toggle-ballOff {
+  0% { transform: translateX(0px); }
+  6.66% { transform: translateX(calc(var(--_toCenterXOffset) * 0.45)); }
+  13.33% { transform: translateX(calc(var(--_toCenterXOffset) * 0.77)); }
+  20% { transform: translateX(calc(var(--_toCenterXOffset) * 0.9)); }
+  26.66% { transform: translateX(calc(var(--_toCenterXOffset) * 0.94)); }
+  33.33% { transform: translate(calc(var(--_toCenterXOffset) * 0.965 + 1px), 2px); }
+  35% { transform: translate(calc(var(--_toCenterXOffset) * 0.988), 1px); }
+  37% { transform: translate(calc(var(--_toCenterXOffset) * 0.991 + 1px), -1px); }
+  39% { transform: translate(calc(var(--_toCenterXOffset) * 0.995 - 1px), -2px); }
+  41% { transform: translate(calc(var(--_toCenterXOffset) * 0.999 + 1px), -1px); }
+  43% { transform: translate(calc(var(--_toCenterXOffset) * 0.75), 1px); }
+  45% { transform: translate(calc(var(--_toCenterXOffset) * 0.5), 0px); }
+  100% { transform: translate(calc(var(--_toCenterXOffset) * 0.5), 0px); }
+}
+@keyframes hs-toggle-lineOff {
+  0% { transform: scaleY(0); }
+  100% { transform: scaleY(1); }
+}
+@keyframes hs-toggle-ballOnA {
+  0% { transform: translate(calc(var(--_toCenterXOffset) * 0.5), 0px); }
+  100% { transform: translate(calc(var(--_toCenterXOffset) - 5.67px), 0px); }
+}
+@keyframes hs-toggle-ballOnB {
+  0% { transform: translate(calc(var(--_toCenterXOffset) - 5.67px), 0px); }
+  100% { transform: translate(0px, 0px); }
+}
+@keyframes hs-toggle-traceOffA {
+  0% { opacity: 1; transform: translate(calc(var(--_toCenterXOffset) * 0.5), 0px); }
+  99.9% { opacity: 1; transform: translate(calc(var(--_toCenterXOffset) - 5.67px), 0px); }
+  100% { opacity: 0; transform: translate(calc(var(--_toCenterXOffset) - 5.67px), 0px); }
+}
+@keyframes hs-toggle-traceOffB {
+  0% { opacity: 0; transform: translate(0px, 0px); }
+  100% { opacity: 1; transform: translate(0px, 0px); }
+}
+/* a row in the switch panel: key hint, name and state next to the toggle */
+.switch-row { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; color: #e9e9e9; }
+.switch-row .key {
+  display: inline-block; min-width: 20px; padding: 1px 5px; border-radius: 4px; text-align: center;
+  font: 12px ui-monospace, Menlo, monospace; background: rgba(255,255,255,.12);
+}
+.switch-row .state { min-width: 1.2em; opacity: .85; }
+
+/* light panel (L): dynamic daylight controls */
+.light-panel {
+  position: fixed; top: 14px; right: 14px; z-index: 5; display: flex; flex-direction: column; gap: 6px;
+  padding: 10px 14px; border-radius: 12px; background: rgba(18,20,22,.72); border: 1px solid rgba(255,255,255,.18);
+  backdrop-filter: blur(4px); color: #e9e9e9; font-size: 14px; min-width: 230px;
+}
+.light-head { display: flex; align-items: center; gap: 8px; }
+.light-head .light-time { margin-left: auto; font: 600 15px ui-monospace, Menlo, monospace; }
+.light-head .key, .light-panel .switch-btn .key {
+  display: inline-block; min-width: 18px; padding: 1px 5px; margin-right: 6px; border-radius: 4px; text-align: center;
+  font: 12px ui-monospace, Menlo, monospace; background: rgba(255,255,255,.12);
+}
+.light-panel .switch-row { min-height: 30px; }
+.light-panel .switch-row .light-name { flex: 1; }
+.light-panel .hs-toggle { --hs-toggle-size: 28px; }
+.light-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 2px; }
+.light-buttons .switch-btn { font-size: 13px; padding: 5px 8px; }
+.season-row { display: flex; align-items: center; gap: 5px; margin-top: 2px; }
+.season-row .key {
+  display: inline-block; min-width: 18px; padding: 1px 5px; margin-right: 2px; border-radius: 4px; text-align: center;
+  font: 12px ui-monospace, Menlo, monospace; background: rgba(255,255,255,.12);
+}
+.season-btn {
+  flex: 1; font: inherit; font-size: 14px; font-weight: 600; color: #e9e9e9; cursor: pointer; padding: 4px 0; border-radius: 7px;
+  border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.08);
+}
+.season-btn.on { background: #f2c14e; color: #2a1d00; border-color: #f2c14e; }
+
+/* 第三十一轮：漫画阅读信息（顶部居中，不挡书页） */
+.manga-panel {
+  position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 5; max-width: min(760px, calc(100vw - 32px));
+  padding: 6px 12px; border-radius: 10px; background: rgba(18,20,22,.66); border: 1px solid rgba(255,255,255,.16);
+  color: #e9e9e9; font-size: 13px; text-align: center; pointer-events: none;
+}
+.manga-title { font-weight: 700; font-size: 14px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.manga-page, .manga-dir { font-weight: 500; opacity: .8; }
+.manga-help { margin-top: 3px; opacity: .85; }
+.manga-note { margin-top: 3px; color: #f2c14e; }
+
+/* 第三十二轮：坐下按钮上写明是哪一把 */
+.seat-label { margin-left: 8px; font-weight: 500; font-size: 13px; opacity: .8; }
+
+/* 第三十四轮：小游戏「上课偷看漫画」 */
+.sneak-start {
+  position: fixed; left: 50%; bottom: 120px; transform: translateX(-50%); z-index: 5; padding: 6px 12px; border-radius: 10px;
+  background: rgba(18,20,22,.7); border: 1px solid rgba(255,255,255,.18); color: #f2c14e; font-size: 14px; font-weight: 600;
+}
+.sneak-start .key, .sneak-result .key {
+  display: inline-block; padding: 1px 6px; margin-right: 4px; border-radius: 4px; font: 12px ui-monospace, Menlo, monospace;
+  background: rgba(255,255,255,.14); color: #e9e9e9;
+}
+.sneak-hud {
+  position: fixed; top: 14px; left: 14px; z-index: 6; min-width: 210px; padding: 10px 14px; border-radius: 12px;
+  background: rgba(18,20,22,.72); border: 1px solid rgba(255,255,255,.18); color: #e9e9e9; pointer-events: none;
+  display: grid; grid-template-columns: auto auto; column-gap: 18px; row-gap: 4px; transition: background .2s, border-color .2s;
+}
+.sneak-hud.warn { border-color: #f2c14e; background: rgba(60,48,10,.78); }
+.sneak-hud.look { border-color: #e5484d; background: rgba(70,16,18,.8); }
+.sneak-time, .sneak-score { font: 700 28px ui-monospace, Menlo, monospace; }
+.sneak-time small, .sneak-score small { font-size: 13px; margin-left: 3px; opacity: .7; }
+.sneak-score { color: #f2c14e; text-align: right; }
+.sneak-teacher { grid-column: 1 / 3; font-weight: 700; font-size: 15px; }
+.sneak-rule { grid-column: 1 / 3; font-size: 12px; opacity: .75; }
+.sneak-msg {
+  position: fixed; left: 50%; top: 34%; transform: translateX(-50%); z-index: 6; padding: 8px 18px; border-radius: 10px;
+  font-size: 22px; font-weight: 800; pointer-events: none; background: rgba(18,20,22,.75); color: #e9e9e9;
+}
+.sneak-msg.bad { background: rgba(140,24,28,.88); }
+.sneak-msg.good { background: rgba(30,110,60,.85); }
+.sneak-result {
+  position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 7; padding: 18px 26px; border-radius: 14px;
+  background: rgba(18,20,22,.88); border: 1px solid rgba(255,255,255,.2); color: #e9e9e9; text-align: center; min-width: 300px;
+}
+.sneak-result-title { font-size: 16px; opacity: .85; }
+.sneak-result-score { font: 800 46px ui-monospace, Menlo, monospace; color: #f2c14e; margin: 4px 0 8px; }
+.sneak-result-line { font-size: 14px; margin-top: 6px; }
+.sneak-result-best { margin-left: 10px; padding: 2px 8px; border-radius: 6px; font: 700 13px system-ui, sans-serif; color: #1b1b1b; background: #f2c14e; vertical-align: middle; }
+.sneak-result-grid { display: grid; grid-template-columns: repeat(4, auto); gap: 6px 18px; justify-content: center; margin: 2px 0 12px; font-size: 13px; }
+.sneak-result-grid b { font: 700 20px ui-monospace, Menlo, monospace; margin-right: 2px; }
+.sneak-result-grid small { display: block; opacity: .65; font-size: 12px; margin-top: 2px; }
+.sneak-result-actions { display: flex; gap: 10px; justify-content: center; }
+
+/* 第三十七轮：长按 Q 的进度、桌面暴露条 */
+.hold-bar { position: relative; width: 150px; height: 26px; border-radius: 7px; overflow: hidden; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.25); }
+.hold-bar .hold-fill { position: absolute; inset: 0 auto 0 0; background: #f2c14e; }
+.hold-bar span { position: relative; display: block; text-align: center; line-height: 24px; font-size: 13px; font-weight: 700; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.6); }
+.sneak-risk { grid-column: 1 / 3; height: 6px; border-radius: 3px; background: rgba(255,255,255,.15); overflow: hidden; }
+.sneak-risk > div { height: 100%; background: #e5484d; }
+
+/* 第四十一轮：环境音录音的署名 */
+.credits { margin: -8px 0 14px; max-width: 520px; font-size: 11px; line-height: 1.5; color: rgba(229, 229, 229, 0.55); }
+
+/* ---------------- 第四十二轮：手机横屏触屏布局（只在 .app.touch 下生效，电脑布局不变） ---------------- */
+.touch, .touch * { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+.touch-layer { position: fixed; inset: 0; z-index: 2; touch-action: none; }
+.touch-stick {
+  position: fixed; width: 112px; height: 112px; margin: -56px 0 0 -56px; border-radius: 50%; pointer-events: none;
+  background: rgba(255,255,255,.08); border: 1.5px solid rgba(255,255,255,.35); box-shadow: 0 0 0 1px rgba(0,0,0,.25);
+}
+.touch-stick.idle {
+  left: calc(env(safe-area-inset-left, 0px) + 96px); top: calc(100% - env(safe-area-inset-bottom, 0px) - 92px); opacity: .55;
+}
+.touch-stick.idle span { position: absolute; left: 0; right: 0; top: 118px; text-align: center; font-size: 12px; color: rgba(255,255,255,.75); text-shadow: 0 1px 2px #000; }
+.touch-knob {
+  position: absolute; left: 50%; top: 50%; width: 50px; height: 50px; margin: -25px 0 0 -25px; border-radius: 50%;
+  background: rgba(255,255,255,.55); box-shadow: 0 1px 4px rgba(0,0,0,.4);
+}
+.touch-look-hint {
+  position: fixed; right: calc(env(safe-area-inset-right, 0px) + 150px); top: calc(100% - env(safe-area-inset-bottom, 0px) - 30px);
+  font-size: 12px; color: rgba(255,255,255,.55); text-shadow: 0 1px 2px #000; pointer-events: none;
+}
+.touch-buttons {
+  position: fixed; z-index: 6; right: calc(env(safe-area-inset-right, 0px) + 18px); bottom: calc(env(safe-area-inset-bottom, 0px) + 18px);
+  display: flex; gap: 14px; align-items: flex-end;
+}
+.touch-btn, .touch-pause {
+  width: 62px; height: 62px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.4); background: rgba(18,20,22,.55);
+  color: #f0f0f0; font: 600 20px system-ui, sans-serif; touch-action: none; backdrop-filter: blur(3px);
+}
+.touch-btn.on { background: rgba(242,193,78,.85); color: #1b1b1b; border-color: #f2c14e; }
+.touch-btn:active, .touch-pause:active { transform: scale(.94); }
+/* 跳跃 / 蹲下：白色线条图标，深一点的底色提高对比；按下时轻微缩小、变亮；蹲着时整颗按钮变黄、图标变深色 */
+.touch-btn { display: grid; place-items: center; padding: 0; background: rgba(14,16,18,.66); border-color: rgba(255,255,255,.55);
+  box-shadow: 0 1px 6px rgba(0,0,0,.35); transition: transform .08s ease, background-color .12s ease, filter .08s ease; }
+.touch-btn .touch-icon { width: 42px; height: 42px; display: block; filter: drop-shadow(0 1px 1px rgba(0,0,0,.55)); pointer-events: none; }
+.touch-btn:active, .touch-btn.pressed { transform: scale(.92); filter: brightness(1.35); }
+.touch-pause.pressed { transform: scale(.94); }
+.touch-btn.on { background: rgba(242,193,78,.92); color: #1b1b1b; border-color: #f7d77d; box-shadow: 0 0 0 3px rgba(242,193,78,.35), 0 1px 6px rgba(0,0,0,.35); }
+.touch-btn.on .touch-icon { filter: none; }
+.touch-pause {
+  position: fixed; z-index: 7; width: 44px; height: 44px; font-size: 16px;
+  right: calc(env(safe-area-inset-right, 0px) + 14px); top: calc(env(safe-area-inset-top, 0px) + 10px);
+}
+/* the interaction buttons (sit, stand, curtains, comic …) move to the right, above the jump / crouch buttons,
+   clear of the crosshair in the middle */
+.touch .switch-panel {
+  z-index: 6; left: auto; transform: none; right: calc(env(safe-area-inset-right, 0px) + 14px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 96px); max-width: min(46vw, 420px); justify-content: flex-end;
+}
+.touch .switch-panel .switch-btn { min-height: 44px; font-size: 15px; }
+.touch .switch-panel .key { display: none; }
+.touch .sneak-start, .touch .sneak-msg { z-index: 6; }
+.touch .sneak-start .key, .touch .sneak-result .key { display: none; }
+.rotate-hint {
+  position: fixed; z-index: 20; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 12px); transform: translateX(-50%);
+  padding: 8px 14px; border-radius: 10px; background: rgba(20,20,20,.82); border: 1px solid rgba(242,193,78,.7);
+  font-size: 14px; font-weight: 600; pointer-events: none; max-width: calc(100vw - 32px); text-align: center;
+}
+.input-choice { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: center; margin: 0 0 12px; color: #e5e5e5; font-size: 14px; }
+.input-choice .switch-btn { padding: 6px 10px; font-size: 13px; }
+.touch-keys li { font-size: 14px; }
+/* phones in landscape are short: a compact start / pause panel */
+@media (max-height: 500px) {
+  .touch .overlay .panel { transform: scale(.82); transform-origin: center; }
+  .touch .overlay .keys { margin-top: 10px; gap: 10px 16px; }
+}
+.touch .sneak-start.tappable { pointer-events: auto; cursor: pointer; padding: 10px 16px; }
+.touch-buttons[hidden] { display: none; }
+
+/* 开始界面：右下作者署名、左下版本号（小字、浅灰，不挡按钮和操作说明；避开刘海屏 / 圆角安全区） */
+.signature, .about-line {
+  position: fixed; margin: 0; pointer-events: none; font-size: 13px; line-height: 1.4;
+  color: rgba(232, 232, 232, .62); text-shadow: 0 1px 2px rgba(0,0,0,.5); letter-spacing: .06em;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
+}
+.signature { right: calc(env(safe-area-inset-right, 0px) + 18px); }
+.about-line { left: calc(env(safe-area-inset-left, 0px) + 18px); font-size: 11px; color: rgba(232, 232, 232, .45); letter-spacing: .02em; }
+.touch .signature { font-size: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); }
+.touch .about-line { font-size: 10px; bottom: auto; top: calc(env(safe-area-inset-top, 0px) + 10px); } /* 手机上开始面板占满下方：放左上角 */
+/* 很矮的横屏手机（如 667×375）：面板再缩小一点，最下面一行操作说明不被裁掉、不碰到署名 */
+@media (max-height: 400px) {
+  .touch .overlay .panel { transform: none; zoom: .7; } /* zoom shrinks the layout itself, so it stays centred */
+}
+/* 竖屏：顶部有“请横屏”提示，下方有空位 —— 版本说明放回左下角 */
+@media (orientation: portrait) {
+  .touch .about-line { top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); max-width: calc(100vw - 128px); }
+}
+
+/* 第五十一轮：班级名单窗口 */
+.names-entry { display: flex; gap: 10px; align-items: center; justify-content: center; margin: 0 0 12px; font-size: 13px; color: rgba(229,229,229,.7); }
+.names-entry .switch-btn { padding: 6px 12px; font-size: 13px; }
+.cn-backdrop { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; background: rgba(0,0,0,.55); cursor: default;
+  padding: calc(env(safe-area-inset-top, 0px) + 10px) calc(env(safe-area-inset-right, 0px) + 10px) calc(env(safe-area-inset-bottom, 0px) + 10px) calc(env(safe-area-inset-left, 0px) + 10px); }
+.cn-dialog { width: min(760px, 100%); max-height: 100%; display: flex; flex-direction: column; gap: 10px; padding: 20px 22px; border-radius: 14px;
+  background: rgba(24,26,30,.97); border: 1px solid rgba(255,255,255,.14); box-shadow: 0 20px 60px rgba(0,0,0,.5); text-align: left; overflow: auto; }
+.cn-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.cn-head h2 { margin: 0; font-size: 22px; }
+.cn-state { font-size: 13px; color: #f2c14e; }
+.cn-intro, .cn-help { margin: 0; font-size: 13px; line-height: 1.6; color: rgba(229,229,229,.78); }
+.cn-help { font-size: 12px; color: rgba(229,229,229,.55); }
+.cn-text { width: 100%; min-height: 220px; flex: 1; resize: vertical; padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,.2);
+  background: #111317; color: #eee; font: 14px/1.6 ui-monospace, Menlo, "PingFang SC", monospace; }
+.cn-summary { font-size: 13px; color: #cfe3c6; }
+.cn-notes { margin: 0; padding-left: 18px; font-size: 13px; color: #ffcf8a; }
+.cn-msg { margin: 0; font-size: 13px; color: #9fd0ff; }
+.cn-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.cn-actions .switch-btn { padding: 7px 12px; font-size: 13px; }
+.cn-spacer { flex: 1; }
+.cn-save { font-size: 15px; padding: 9px 22px; }
+@media (max-height: 500px) {
+  .cn-dialog { padding: 12px 14px; gap: 6px; }
+  .cn-text { min-height: 110px; font-size: 13px; }
+  .cn-intro { display: none; }
+}
