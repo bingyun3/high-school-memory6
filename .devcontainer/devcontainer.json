@@ -1,0 +1,7 @@
+{
+  "name": "High School Memory",
+  "image": "mcr.microsoft.com/devcontainers/typescript-node:22",
+  "postCreateCommand": "npm install",
+  "forwardPorts": [5173],
+  "portsAttributes": { "5173": { "label": "游戏（npm run dev）", "onAutoForward": "openBrowser" } }
+}

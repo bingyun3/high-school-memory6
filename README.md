@@ -4,9 +4,17 @@
 
 A first-person 3D high-school classroom that runs in the browser (React + Three.js + TypeScript + Vite). Walk around, sit down, draw on the blackboard, read a comic from your desk, sneak-read during class without the teacher noticing. Desktop and phone (landscape, touch) are supported.
 
-![窗边看出去的内庭院](screenshots/window.jpg)
+**▶ 在线试玩：https://highschool3d.vercel.app** （电脑用 Chrome / Edge；手机请横屏）
 
-制作：陳千俞 · MIT License
+![游玩画面：教室、走到窗边、窗外的四季](screenshots/demo.gif)
+
+制作：陳千俞 · MIT License · 欢迎 fork 后接着改
+
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/xuyangc74-a11y/high-school-memory)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fxuyangc74-a11y%2Fhigh-school-memory)
+
+- **Codespaces**：不用在自己电脑上装任何东西，在云端打开一个能直接运行和改代码的环境（需要登录 GitHub）。
+- **Deploy with Vercel**：把这个项目复制到你的账号并部署成你自己的网址。
 
 ## 快速开始
 
@@ -55,7 +63,11 @@ npm run dev          # 打开 http://127.0.0.1:5173
 
 ## 在这个基础上继续 vibe coding
 
-项目一开始就是和 AI 一起一轮一轮做出来的，很适合接着让 AI 改。建议：
+项目一开始就是和 AI 一起一轮一轮做出来的，很适合接着让 AI 改。
+
+**最快的上手方式**：点上面的 **Fork** 复制一份到你的账号 → 用 GitHub Desktop 克隆到电脑（或者直接点 Codespaces 在云端打开）→ `npm install`、`npm run dev` → 用 AI 编程工具打开文件夹，用中文说你想改什么 → 在浏览器里看效果，满意了提交 → 想给别人玩，就在 Vercel 导入你 fork 的仓库。
+
+建议：
 
 1. 用 Claude Code、Cursor、Codex 等工具打开这个文件夹，让它先读 **`AGENTS.md`**（Claude Code 会自动读 `CLAUDE.md`，它指向同一份说明）。里面写了项目结构、约定和怎么自测。
 2. 一次只提一个具体的改动，并说清楚“在哪里、看起来怎样、不能动什么”。例如：
@@ -64,6 +76,18 @@ npm run dev          # 打开 http://127.0.0.1:5173
    - “漫画小游戏里老师回头的间隔再随机一点，范围 4–9 秒。”
 3. 让 AI 改完后自己截图验证（`npm run dev` 后在浏览器里看），而不是只看代码。
 4. 想换掉的东西大多在 `src/game/config.ts`：教室尺寸、座位、窗外楼的位置和高度、树、光照参数等都集中在这里，每项都标了来源（[照片] / [估算] / [用户]）。
+
+### 可以做的改进（适合第一次参与）
+
+挑一个，交给你的 AI 去做，做好了欢迎发 pull request。更多见 [Issues](https://github.com/xuyangc74-a11y/high-school-memory/issues)（标着 `good first issue` 的最适合上手）。
+
+- 后墙加一个挂钟，和前墙的钟同样式，显示真实时间
+- 下课铃：每隔一段时间响一次，老师停下讲课
+- 晚自习模式：天黑、开灯，窗外是夜景
+- 换校服 / 换窗帘颜色的设置
+- 黑板上的板书可以换成别的科目
+- 班级名称（高三（10）班）也能在“班级名单”窗口里改
+- 教室里多几个能互动的东西：饮水机、讲台上的粉笔盒、后门
 
 欢迎 fork、提 issue 和 pull request。
 
