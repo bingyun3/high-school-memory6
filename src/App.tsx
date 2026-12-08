@@ -9,6 +9,7 @@ import type { BoardContent } from './game/chalkBoard';
 import type { SeatPrompt } from './game/seating';
 import type { SneakState } from './game/sneakGame';
 import { SNEAK } from './game/config';
+import { CLASS_NAME } from './game/classData';
 
 type Stats = { fps: number; drawCalls: number; triangles: number };
 
@@ -402,7 +403,7 @@ export default function App() {
           {/* 触屏模式只有“点击继续”按钮能继续：暂停时还按着屏幕的手指松开，不会误把游戏点回去 */}
           <div className="panel">
             <h1>High School Memory</h1>
-            <p className="sub">高三（10）班 · 第一人称 3D 教室</p>
+            <p className="sub">{CLASS_NAME} · 第一人称 3D 教室</p>
             {error ? (
               <p className="error">WebGL 初始化失败：{error}</p>
             ) : ready ? (

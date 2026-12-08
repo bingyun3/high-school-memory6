@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { classData } from '../classData';
+import { classData, CLASS_NAME } from '../classData';
 import { HEI } from '../textures';
 
 /**
@@ -155,7 +155,7 @@ function sheetTexture(s: NoticeSheet) {
   // sign-off and the "game plot" note
   ctx.textAlign = 'right';
   ctx.font = `bold 48px ${HEI}`;
-  ctx.fillText('高三（10）班', W - mx, H - 150);
+  ctx.fillText(CLASS_NAME, W - mx, H - 150);
   ctx.textAlign = 'center';
   ctx.font = `36px ${HEI}`;
   ctx.fillStyle = 'rgba(60,66,74,0.8)';

@@ -13,6 +13,7 @@ import { InstanceBatch, boxFromTo, part, plane, unitBox } from '../helpers';
 import { AC_SPEC, createAirConditioner } from '../models/acModel';
 import { UV_PERIOD, type Materials } from '../materials';
 import { backBoardWideTexture, classSignTexture, posterTexture } from '../textures';
+import { CLASS_SHORT } from '../classData';
 
 interface Opening {
   a0: number; // start along the wall
@@ -161,8 +162,8 @@ export function buildRoom(scene: THREE.Object3D, M: Materials, world: CollisionW
   pipe.castShadow = pipe.receiveShadow = true;
   g.add(pipe);
   world.addBox(pipe.position.x, pipe.position.z, 0.18, 0.18);
-  // 班级牌挂在红色立管上，面向教室（[照片] 原照片牌子位置；内容保留“10班”）
-  const sign = plane(0.3, 0.19, new THREE.MeshStandardMaterial({ map: classSignTexture('10班'), roughness: 0.5 }), g);
+  // 班级牌挂在红色立管上，面向教室（[照片] 原照片牌子位置；牌子上的班名读 classData 里的 CLASS_SHORT）
+  const sign = plane(0.3, 0.19, new THREE.MeshStandardMaterial({ map: classSignTexture(CLASS_SHORT), roughness: 0.5 }), g);
   sign.rotation.y = -Math.PI / 2;
   sign.position.set(xMax - 0.165, 1.85, rw.redPipeZ);
   return g;

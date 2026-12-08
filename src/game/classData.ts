@@ -18,6 +18,14 @@ export interface ClassData {
   reminders: string[];
 }
 
+/**
+ * 班级名称：界面副标题、前黑板公告纸的落款、挂在红色立管上的班级牌都读它。
+ * 换成别的班只改这两行即可（这是写进代码的默认值，所有人打开都看到新的）。
+ */
+export const CLASS_NAME = '高三六班';
+/** 班级牌那一小块位置放不下的长名字，用它 */
+export const CLASS_SHORT = '六班';
+
 export const DEFAULT_CLASS_DATA: ClassData = {
   roster: [
     '祁康乐', '韩梓韬', '刘晨辉', '杨路超', '崔朝恒', '段铭硕', '吕旷涵', '张涛', '苑宸源', '刘嘉航',
@@ -38,7 +46,7 @@ export const DEFAULT_CLASS_DATA: ClassData = {
   praise: [
     '表扬郭康宁、姚涵珂两位同学：主动帮助食堂阿姨打饭，还热心地为上厕所忘带纸的同学送纸。感谢你们的热心帮助！',
     '表扬张潇天同学：感谢你积极参与班级活动，认真完成班级任务！',
-    '希望大家互相关心、互相帮助，共同建设温暖的十班。',
+    `希望大家互相关心、互相帮助，共同建设温暖的${CLASS_SHORT}。`,
   ],
   reminders: [
     '郭康宁：请勿在校长办公室抽烟。',
