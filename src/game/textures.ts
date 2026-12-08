@@ -856,7 +856,7 @@ export function backBoardWideTexture(widthM: number, heightM: number) {
     // ---- right: 督学公示 table ----
     const rwid = w * 0.17;
     const rx = w - rwid - 14;
-    const subj = ['语文', '数学', '英语', '物理', '化学', '生物'];
+    const subj = ['语文', '数学', '英语', '历史', '政治', '生物'];
     const type = ['讲评课', '新授课', '讲评课', '新授课', '讲评课', '新授课'];
     const hw = ['小本限时练5', '大本P46 第5讲', '同步学案 P2-3', '课时练 P14-16', '精练 P28-33', '大小本 P98'];
     const rTop = h * 0.08;

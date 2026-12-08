@@ -31,6 +31,7 @@ import { buildFront } from './builders/front';
 import { buildRoom } from './builders/room';
 import { buildWallSwitches } from './builders/switches';
 import { type CurtainPanel, type CurtainWindow, buildCurtains } from './builders/curtains';
+import { type ClassPhotoSpot, buildClassPhoto } from './builders/classPhoto';
 import { FirstPersonArm } from './hands';
 
 /** 第四十二轮：keyboard + mouse (desktop layout) or touch (phone landscape layout) */
@@ -60,6 +61,10 @@ export interface GameCallbacks {
   onSeat?: (s: SeatPrompt) => void;
   /** 第三十四轮 mini-game state for the HUD */
   onSneak?: (s: SneakState) => void;
+  /** 后黑板上的班级合影：站在它前面并看向它时为 true（界面据此显示“放大查看”） */
+  onPhoto?: (near: boolean) => void;
+  /** 玩家点击了班级合影，界面打开大图 */
+  onOpenPhoto?: () => void;
 }
 
 /** 第二十六轮 [估算]: exposure at dusk relative to the afternoon (≈ +0.6 stop). */
@@ -182,6 +187,9 @@ export class Game {
   // ---- blackboard writing ----
   readonly boards: ChalkZone[] = [];
   private nearBoard: ChalkZone | null = null;
+  // ---- the class photo stuck on the back board ----
+  private photo: ClassPhotoSpot | null = null;
+  private nearPhoto = false;
   /** a full-screen UI (the idea card) owns mouse and keyboard */
   private uiModal = false;
   // ---- curtains ----
@@ -228,6 +236,8 @@ export class Game {
     this.world = new CollisionWorld({ minX: ROOM.xMin, maxX: ROOM.xMax, minZ: ROOM.zMin, maxZ: ROOM.zMax });
     const M = createMaterials();
     buildRoom(this.scene, M, this.world);
+    // 后黑板上的班级合影（建场景时就创建，间接光烘焙能覆盖到它的材质）
+    this.photo = buildClassPhoto(this.scene);
     this.curtains = buildCurtains(this.scene, M);
     this.syncCurtainColliders();
     const seats = buildDesks(this.scene, this.world).userData.seats as Seat[];
@@ -440,6 +450,7 @@ export class Game {
     this.dust.update(dt);
     this.updateCabinetProximity();
     this.updateBoardProximity();
+    this.updatePhotoProximity();
     this.updateSeatPrompt();
     if (this.rebakeProbe) {
       // the room's indirect light changes when the lights are switched: re-capture the probe
@@ -1008,6 +1019,10 @@ export class Game {
     if (on) {
       this.nearBoard = null;
       this.cb.onBoard?.(null);
+      if (this.nearPhoto) {
+        this.nearPhoto = false;
+        this.cb.onPhoto?.(false);
+      }
     }
   }
 
@@ -1051,6 +1066,33 @@ export class Game {
   /** Open the editor for the board in front of the player (E or the on-screen button). */
   openBoard() {
     if (this.nearBoard) this.cb.onOpenBoard?.(this.nearBoard.id);
+  }
+
+  /**
+   * 后黑板上的班级合影：走近（3 m 内）并看向它时，界面给出“放大查看”。
+   * 判定方式与黑板书写区一致，只是距离更短——它只是张照片，不需要贴着才能看。
+   */
+  private updatePhotoProximity() {
+    let near = false;
+    const p = this.photo;
+    if (p && this.locked && !this.busy && !this.uiModal) {
+      const eye = this.camera.position;
+      const to = new THREE.Vector3(p.center.x - eye.x, p.center.y - eye.y, p.center.z - eye.z);
+      const front = -to.dot(p.normal); // 照片前面多远
+      const flat = Math.hypot(to.x, to.z);
+      const fwd = new THREE.Vector3();
+      this.camera.getWorldDirection(fwd);
+      near = front > 0.15 && flat < 3.0 && fwd.dot(to.normalize()) > 0.86;
+    }
+    if (near !== this.nearPhoto) {
+      this.nearPhoto = near;
+      this.cb.onPhoto?.(near);
+    }
+  }
+
+  /** 点击 / 触摸照片时调用（鼠标点击和手机轻点都会走到这里）。 */
+  openPhoto() {
+    if (this.nearPhoto) this.cb.onOpenPhoto?.();
   }
 
   /** Open / close the lectern cabinet door (E or the on-screen button). */
@@ -1132,6 +1174,11 @@ export class Game {
 
   // ------------------------------------------------------------------ 第四十二轮：input method + touch
   private onAnyPointer = (e: PointerEvent) => {
+    // 后黑板上的班级合影：正对着它的时候点一下 / 轻点一下，就把大图打开
+    if (e.type === 'pointerdown' && this.locked && this.nearPhoto) {
+      this.openPhoto();
+      return;
+    }
     if (this.inputPref !== 'auto') return;
     if (e.pointerType === 'touch') {
       if (this.inputMode !== 'touch') this.setInputMode('touch');

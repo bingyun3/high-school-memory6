@@ -363,3 +363,15 @@ kbd { display: inline-block; min-width: 26px; padding: 3px 7px; margin-right: 4p
   .cn-text { min-height: 110px; font-size: 13px; }
   .cn-intro { display: none; }
 }
+
+/* 后黑板上的班级合影：点击后的大图 */
+.photo-layer {
+  position: fixed; inset: 0; z-index: 45; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 12px; background: rgba(8, 10, 14, .88); cursor: zoom-out;
+  padding: calc(env(safe-area-inset-top, 0px) + 16px) calc(env(safe-area-inset-right, 0px) + 16px) calc(env(safe-area-inset-bottom, 0px) + 16px) calc(env(safe-area-inset-left, 0px) + 16px);
+}
+.photo-img {
+  max-width: 100%; max-height: calc(100% - 40px); object-fit: contain;
+  border-radius: 6px; box-shadow: 0 24px 70px rgba(0, 0, 0, .65); background: #fff;
+}
+.photo-tip { margin: 0; font-size: 13px; color: rgba(229, 229, 229, .7); }

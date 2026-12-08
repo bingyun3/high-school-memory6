@@ -10,6 +10,7 @@ import type { SeatPrompt } from './game/seating';
 import type { SneakState } from './game/sneakGame';
 import { SNEAK } from './game/config';
 import { CLASS_NAME } from './game/classData';
+import { CLASS_PHOTO_URL } from './game/builders/classPhoto';
 
 type Stats = { fps: number; drawCalls: number; triangles: number };
 
@@ -46,6 +47,24 @@ export default function App() {
   const [seat, setSeat] = useState<SeatPrompt>(null);
   const [sneak, setSneak] = useState<SneakState | null>(null);
   const [boardPrompt, setBoardPrompt] = useState<{ id: 'back' | 'front'; label: string; hasContent: boolean } | null>(null);
+  // 后黑板上的班级合影：靠近时给提示，点开后是大图
+  const [photoNear, setPhotoNear] = useState(false);
+  const [photoOpen, setPhotoOpen] = useState(false);
+  const openPhoto = () => {
+    const g = gameRef.current;
+    if (!g) return;
+    g.setUiModal(true); // 暂停操作、收起提示
+    document.exitPointerLock?.(); // 让出鼠标
+    setPhotoOpen(true);
+  };
+  const closePhoto = () => {
+    setPhotoOpen(false);
+    const g = gameRef.current;
+    if (!g) return;
+    g.setUiModal(false);
+    const active = (navigator as Navigator & { userActivation?: { isActive: boolean } }).userActivation?.isActive ?? true;
+    if (active) g.requestLock();
+  };
   const [idea, setIdea] = useState<{ id: 'back' | 'front'; label: string; aspect: number; initial: BoardContent | null } | null>(null);
   const openIdea = (id: 'back' | 'front') => {
     const g = gameRef.current;
@@ -75,6 +94,19 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
+  // 班级合影大图打开时，Esc 关掉它
+  useEffect(() => {
+    if (!photoOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.code === 'Escape') {
+        e.stopPropagation();
+        closePhoto();
+      }
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [photoOpen]);
+
   useEffect(() => {
     const el = mountRef.current!;
     let game: Game | null = null;
@@ -96,6 +128,8 @@ export default function App() {
           onSneak: setSneak,
           onBoard: setBoardPrompt,
           onOpenBoard: (id) => openIdea(id),
+          onPhoto: setPhotoNear,
+          onOpenPhoto: () => openPhoto(),
           onInputMode: (mode, pref) => setInput({ mode, pref }),
         });
         gameRef.current = game;
@@ -124,7 +158,7 @@ export default function App() {
       {locked && touch && !idea && gameRef.current && <TouchControls game={gameRef.current} seated={seat?.mode === 'stand'} />}
       {touch && portrait && <div className="rotate-hint">横屏体验更好：请把手机横过来（不需要全屏）</div>}
 
-      {locked && dragMode && !touch && (
+      {locked && dragMode && !touch && !photoOpen && (
         <div className="hint">当前浏览器不允许锁定鼠标：请按住鼠标左键拖动来转视角，WASD 移动，空格跳跃，Esc 暂停（用 Chrome 打开可直接用鼠标转视角）</div>
       )}
 
@@ -146,11 +180,21 @@ export default function App() {
         </div>
       )}
 
-      {locked && boardPrompt && !idea && (
+      {/* 正对着合影时优先提示“放大查看”，免得两个提示框叠在一起 */}
+      {locked && boardPrompt && !idea && !photoNear && (
         <div className="switch-panel">
           <div className="switch-title">{boardPrompt.label}</div>
           <button className="switch-btn on" onClick={(e) => { e.currentTarget.blur(); openIdea(boardPrompt.id); }}>
             <span className="key">E</span> {boardPrompt.hasContent ? '修改我的想法' : '写下你的想法'}
+          </button>
+        </div>
+      )}
+
+      {locked && photoNear && !photoOpen && !idea && (
+        <div className="switch-panel">
+          <div className="switch-title">班级合影</div>
+          <button className="switch-btn on" onClick={(e) => { e.currentTarget.blur(); openPhoto(); }}>
+            <span className="key">点击</span> 放大查看
           </button>
         </div>
       )}
@@ -467,9 +511,17 @@ export default function App() {
           {!started && (
             <>
               <p className="about-line">版本 {__APP_VERSION__} · MIT 开源，欢迎在此基础上继续改</p>
-              <p className="signature">制作：陳千俞</p>
+              <p className="signature">制作：闫冰云</p>
             </>
           )}
+        </div>
+      )}
+
+      {/* 后黑板上的班级合影：点开以后铺满屏幕，点一下或按 Esc 关掉 */}
+      {photoOpen && (
+        <div className="photo-layer" onClick={closePhoto} role="dialog" aria-modal="true" aria-label="班级合影">
+          <img className="photo-img" src={CLASS_PHOTO_URL} alt="高三六班合影" />
+          <p className="photo-tip">点击任意位置关闭（Esc 也可以）</p>
         </div>
       )}
     </div>
